@@ -1,0 +1,40 @@
+<!--pages/list/list.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title">📊 所有记录</text>
+    <button class="export-btn" bindtap="handleExport">📤 导出Excel</button>
+  </view>
+	<view class="card-header">
+  <text class="card-device">📟 {{item.device}}</text>
+  <text class="card-type {{item.type === 'in' ? 'in-tag' : 'out-tag'}}">
+    {{item.type === 'in' ? '📥 入库' : '📤 出库'}}
+  </text>
+  <text class="card-time">{{item.createTime}}</text>
+</view>
+
+  <view class="search-bar">
+    <input class="search-input" placeholder="🔍 输入仪器编号筛选" bindinput="onSearchInput" />
+    <button class="search-btn" bindtap="handleSearch">搜索</button>
+    <button class="reset-btn" bindtap="handleReset">重置</button>
+  </view>
+
+  <view class="count">共 {{total}} 条记录</view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+  <view wx:elif="{{list.length === 0}}" class="empty">暂无数据</view>
+
+  <view wx:else>
+    <view class="card" wx:for="{{list}}" wx:key="_id">
+      <view class="card-header">
+        <text class="card-device">📟 {{item.device}}</text>
+        <text class="card-time">{{item.createTime}}</text>
+      </view>
+      <view class="card-body">
+        <text>📋 项目：{{item.project}}</text>
+        <text>⬅️ 出库：{{item.outTime}}（{{item.outLeader}}）</text>
+        <text>➡️ 入库：{{item.inTime}}（{{item.inLeader}}）</text>
+        <text wx:if="{{item.remark}}">⚠️ 备注：{{item.remark}}</text>
+      </view>
+    </view>
+  </view>
+</view>

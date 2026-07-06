@@ -1,0 +1,31 @@
+<view class="container">
+  <view class="header">
+    <text class="title">📟 仪器管理</text>
+    <button class="add-btn" bindtap="showAddDialog">+ 添加仪器</button>
+  </view>
+
+  <view class="mask" wx:if="{{showDialog}}" bindtap="hideDialog">
+    <view class="dialog" catchtap="stopPropagation">
+      <text class="dialog-title">添加新仪器</text>
+      <input class="dialog-input" placeholder="仪器编号（如 YQ-001）" bindinput="onIdInput" />
+      <input class="dialog-input" placeholder="仪器名称（可选）" bindinput="onNameInput" />
+      <view class="dialog-btns">
+        <button class="cancel-btn" bindtap="hideDialog">取消</button>
+        <button class="confirm-btn" bindtap="handleAddDevice">确认添加</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="device-list">
+    <view class="device-card" wx:for="{{list}}" wx:key="_id">
+      <view class="info">
+        <text class="id">{{item.deviceId}}</text>
+        <text class="name">{{item.deviceName || '未命名'}}</text>
+      </view>
+      <view class="actions">
+        <button class="qrcode-btn" bindtap="generateQR" data-id="{{item.deviceId}}">生成二维码</button>
+        <button class="del-btn" bindtap="deleteDevice" data-id="{{item._id}}">删除</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/scan/scan",
+    "pages/list/list",
+    "pages/devices/devices"
+  ],
+  "window": {
+    "navigationBarTitleText": "仪器流转登记",
+    "navigationBarBackgroundColor": "#07c160",
+    "navigationBarTextStyle": "white"
+  },
+	
+		"lazyCodeLoading": "requiredComponents",
+	
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+	
+}
