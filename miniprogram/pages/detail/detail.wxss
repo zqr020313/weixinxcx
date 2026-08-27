@@ -1,0 +1,122 @@
+.container {
+  padding: 20rpx 30rpx 40rpx;
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+.header {
+  text-align: center;
+  padding: 20rpx 0 30rpx;
+}
+.title {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #333;
+}
+.status-bar {
+  text-align: center;
+  padding: 16rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 30rpx;
+}
+.status-bar.confirmed {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+.status-bar.pending {
+  background: #fff3e0;
+  color: #e65100;
+}
+.detail-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+.section {
+  margin-bottom: 30rpx;
+}
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 16rpx;
+  padding-bottom: 12rpx;
+  border-bottom: 2rpx solid #eee;
+}
+.row {
+  display: flex;
+  padding: 8rpx 0;
+  font-size: 28rpx;
+  color: #555;
+}
+.label {
+  width: 160rpx;
+  color: #999;
+}
+.image-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+.image-list image {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 8rpx;
+  border: 2rpx solid #eee;
+}
+.actions {
+  margin-top: 30rpx;
+}
+.action-row {
+  margin-bottom: 16rpx;
+}
+.btn-confirm {
+  background: #f59e0b;
+  color: #fff;
+  border: none;
+  border-radius: 40rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  font-size: 30rpx;
+  width: 100%;
+}
+.btn-edit {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 40rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  font-size: 30rpx;
+  width: 100%;
+}
+.btn-delete {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  border-radius: 40rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  font-size: 30rpx;
+  width: 100%;
+}
+.btn-back {
+  background: #6b7280;
+  color: #fff;
+  border: none;
+  border-radius: 40rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  font-size: 30rpx;
+  width: 100%;
+}
+.loading {
+  text-align: center;
+  padding: 120rpx 0;
+  font-size: 28rpx;
+  color: #999;
+}

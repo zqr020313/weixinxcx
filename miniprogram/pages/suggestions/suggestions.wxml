@@ -1,0 +1,33 @@
+<view class="container">
+  <view class="header">
+    <text class="title">🔧 整改建议</text>
+    <text class="subtitle">提出您的整改需求，我们将及时处理</text>
+  </view>
+
+  <view class="form">
+    <view class="form-item">
+      <text class="label">建议标题 *</text>
+      <input class="input" placeholder="请输入建议标题（如：仪器校准问题）" bindinput="onTitleInput" maxlength="30" />
+    </view>
+
+    <view class="form-item">
+      <text class="label">详细描述 *</text>
+      <textarea class="textarea" placeholder="请详细描述存在的问题及整改建议..." bindinput="onContentInput" maxlength="500" />
+      <text class="count">{{content.length}}/500</text>
+    </view>
+
+    <view class="form-item">
+      <text class="label">紧急程度</text>
+      <picker mode="selector" range="{{urgencyOptions}}" bindchange="onUrgencyChange">
+        <view class="picker-value">{{urgency || '请选择紧急程度'}}</view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="label">联系方式（选填）</text>
+      <input class="input" placeholder="手机号/微信号/邮箱..." bindinput="onContactInput" />
+    </view>
+
+    <button class="submit-btn" bindtap="handleSubmit">提交建议</button>
+  </view>
+</view>

@@ -1,29 +1,55 @@
-<!--index.wxml-->
 <view class="container">
-  <view class="title">快速了解云开发</view>
-  <view class="top_tip">免鉴权接口调用 免部署后台 高并发</view>
-  <view class="power" wx:key="title" wx:for="{{powerList}}" wx:for-item="power">
-    <view class="power_info" data-index="{{index}}" data-type="{{ power.type }}" bindtap="onClickPowerInfo">
-      <view class="power_info_text">
-        <view class="power_info_text_title">
-          {{power.title}}
-          <view class="power_info_text_tag" wx:if="{{power.tag}}">{{power.tag}}</view>
-        </view>
-        <view class="power_info_text_tip">{{power.tip}}</view>
-      </view>
-      <image wx:if="{{!power.showItem && power.item.length}}" class="power_info_more" src="../../images/arrow.svg"></image>
-      <image wx:if="{{power.showItem && power.item.length}}" class="power_info_less" src="../../images/arrow.svg"></image>
-      <image wx:if="{{!power.item.length}}" class="power_item_icon" src="../../images/arrow.svg"></image>
+  <view class="header">
+    <text class="title">📊 仪器流转登记</text>
+  </view>
+
+  <view class="scan-section" bindtap="scanCode">
+    <view class="scan-icon">📷</view>
+    <text class="scan-title">扫码快速登记·实时查看</text>
+  </view>
+
+  <view class="stats-grid">
+    <view class="stat-card">
+      <text class="stat-number">{{stats.total || 0}}</text>
+      <text class="stat-label">总仪器</text>
     </view>
-    <view wx:if="{{power.showItem}}">
-      <view wx:key="title" wx:for="{{power.item}}">
-        <view class="line"></view>
-        <view class="power_item" bindtap="jumpPage" data-type="{{ item.type }}" data-page="{{item.page}}">
-          <view class="power_item_title">{{item.title}}</view>
-          <image class="power_item_icon" src="../../images/arrow.svg"></image>
-        </view>
-      </view>
+    <view class="stat-card">
+      <text class="stat-number">{{stats.inStock || 0}}</text>
+      <text class="stat-label">在库</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-number">{{stats.outStock || 0}}</text>
+      <text class="stat-label">已出库</text>
+    </view>
+    <view class="stat-card pending">
+      <text class="stat-number">{{stats.pending || 0}}</text>
+      <text class="stat-label">待确认</text>
     </view>
   </view>
-  <cloud-tip-modal showTipProps="{{showTip}}" title="{{title}}" content="{{content}}"></cloud-tip-modal>
+
+  <view class="action-grid">
+    <view class="action-card" bindtap="scanCode">
+      <text class="action-icon">📷</text>
+      <text class="action-label">扫码</text>
+    </view>
+    <view class="action-card" bindtap="goSuggestion">
+      <text class="action-icon">💡</text>
+      <text class="action-label">建议</text>
+    </view>
+  </view>
+
+  <view class="action-grid">
+    <view class="action-card" bindtap="goOutin" data-type="out">
+      <text class="action-icon">📤</text>
+      <text class="action-label">借用/归还</text>
+    </view>
+    <view class="action-card" bindtap="goFeedback">
+      <text class="action-icon">📝</text>
+      <text class="action-label">反馈整改</text>
+    </view>
+  </view>
+
+  <view class="footer">
+    <text class="footer-text">v1.0 · 仪器流转登记</text>
+  </view>
 </view>

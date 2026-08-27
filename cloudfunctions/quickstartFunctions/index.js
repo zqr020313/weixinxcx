@@ -1,185 +1,96 @@
-const cloud = require("wx-server-sdk");
-cloud.init({
-  env: cloud.DYNAMIC_CURRENT_ENV,
-});
+const cloud = require('wx-server-sdk')
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+const db = cloud.database()
+const _ = db.command
 
-const db = cloud.database();
-// 获取openid
-const getOpenId = async () => {
-  // 获取基础信息
-  const wxContext = cloud.getWXContext();
-  return {
-    openid: wxContext.OPENID,
-    appid: wxContext.APPID,
-    unionid: wxContext.UNIONID,
-  };
-};
+// 设备状态映射（保持不变）
+const STATUS_MAP = {
+  '正常': '正常', '待维修': '待维修', '维修中': '维修中', '报废': '报废',
+  'normal': '正常', 'repairing': '待维修', 'maintaining': '维修中', 'scrapped': '报废'
+}
 
-// 获取小程序二维码
-const getMiniProgramCode = async () => {
-  // 获取小程序二维码的buffer
-  const resp = await cloud.openapi.wxacode.get({
-    path: "pages/index/index",
-  });
-  const { buffer } = resp;
-  // 将图片上传云存储空间
-  const upload = await cloud.uploadFile({
-    cloudPath: "code.png",
-    fileContent: buffer,
-  });
-  return upload.fileID;
-};
-
-// 创建集合
-const createCollection = async () => {
-  try {
-    // 创建集合
-    await db.createCollection("sales");
-    await db.collection("sales").add({
-      // data 字段表示需新增的 JSON 数据
-      data: {
-        region: "华东",
-        city: "上海",
-        sales: 11,
-      },
-    });
-    await db.collection("sales").add({
-      // data 字段表示需新增的 JSON 数据
-      data: {
-        region: "华东",
-        city: "南京",
-        sales: 11,
-      },
-    });
-    await db.collection("sales").add({
-      // data 字段表示需新增的 JSON 数据
-      data: {
-        region: "华南",
-        city: "广州",
-        sales: 22,
-      },
-    });
-    await db.collection("sales").add({
-      // data 字段表示需新增的 JSON 数据
-      data: {
-        region: "华南",
-        city: "深圳",
-        sales: 22,
-      },
-    });
-    return {
-      success: true,
-    };
-  } catch (e) {
-    // 这里catch到的是该collection已经存在，从业务逻辑上来说是运行成功的，所以catch返回success给前端，避免工具在前端抛出异常
-    return {
-      success: true,
-      data: "create collection success",
-    };
-  }
-};
-
-// 查询数据
-const selectRecord = async () => {
-  // 返回数据库查询结果
-  return await db.collection("sales").get();
-};
-
-// 更新数据
-const updateRecord = async (event) => {
-  try {
-    // 遍历修改数据库信息
-    for (let i = 0; i < event.data.length; i++) {
-      await db
-        .collection("sales")
-        .where({
-          _id: event.data[i]._id,
-        })
-        .update({
-          data: {
-            sales: event.data[i].sales,
-          },
-        });
-    }
-    return {
-      success: true,
-      data: event.data,
-    };
-  } catch (e) {
-    return {
-      success: false,
-      errMsg: e,
-    };
-  }
-};
-
-// 新增数据
-const insertRecord = async (event) => {
-  try {
-    const insertRecord = event.data;
-    // 插入数据
-    await db.collection("sales").add({
-      data: {
-        region: insertRecord.region,
-        city: insertRecord.city,
-        sales: Number(insertRecord.sales),
-      },
-    });
-    return {
-      success: true,
-      data: event.data,
-    };
-  } catch (e) {
-    return {
-      success: false,
-      errMsg: e,
-    };
-  }
-};
-
-// 删除数据
-const deleteRecord = async (event) => {
-  try {
-    await db
-      .collection("sales")
-      .where({
-        _id: event.data._id,
-      })
-      .remove();
-    return {
-      success: true,
-    };
-  } catch (e) {
-    return {
-      success: false,
-      errMsg: e,
-    };
-  }
-};
-
-// const getOpenId = require('./getOpenId/index');
-// const getMiniProgramCode = require('./getMiniProgramCode/index');
-// const createCollection = require('./createCollection/index');
-// const selectRecord = require('./selectRecord/index');
-// const updateRecord = require('./updateRecord/index');
-// const fetchGoodsList = require('./fetchGoodsList/index');
-// const genMpQrcode = require('./genMpQrcode/index');
-// 云函数入口函数
 exports.main = async (event, context) => {
-  switch (event.type) {
-    case "getOpenId":
-      return await getOpenId();
-    case "getMiniProgramCode":
-      return await getMiniProgramCode();
-    case "createCollection":
-      return await createCollection();
-    case "selectRecord":
-      return await selectRecord();
-    case "updateRecord":
-      return await updateRecord(event);
-    case "insertRecord":
-      return await insertRecord(event);
-    case "deleteRecord":
-      return await deleteRecord(event);
+  console.log('收到的event:', event)
+
+  const { status, keyword, page = 1, size = 10, devicestatus } = event
+  
+  // 关键修复：如果前端传了 page=0，后端要修正为 1，避免 skip(-10) 报错
+  const currentPage = Math.max(1, parseInt(page) || 1)
+  const currentSize = Math.max(1, parseInt(size) || 10)
+
+  let where = {}
+
+  // 默认只查在库（status == 'in'）
+  const hasFilter = (status && status !== '全部' && status !== 'all') || devicestatus || keyword
+  if (!hasFilter) {
+    where.status = 'in'
   }
-};
+
+  // 设备状态筛选（字段名必须是 deviceStatus，你数据库里是大写 S）
+  let deviceStatusValue = null
+  if (devicestatus) {
+    deviceStatusValue = devicestatus
+  } else if (status && status !== '全部' && status !== 'all') {
+    deviceStatusValue = STATUS_MAP[status] || status
+  }
+  if (deviceStatusValue) {
+    where.deviceStatus = deviceStatusValue
+  }
+
+  // 关键词搜索
+  if (keyword) {
+    const regex = db.RegExp({ regexp: keyword, options: 'i' })
+    where._ = _.or([{ name: regex }, { serialNumber: regex }])
+  }
+
+  try {
+    const countResult = await db.collection('instruments').where(where).count()
+    const total = countResult.total
+
+    const dataResult = await db.collection('instruments')
+      .where(where)
+      .skip((currentPage - 1) * currentSize)
+      .limit(currentSize)
+      .orderBy('createTime', 'desc')
+      .get()
+
+    // ========== 关键核心：把所有变量名都赋值上 ==========
+    // 不管前端用的是 data、list、records、rows 还是 items，全部都有数据
+    const resultData = dataResult.data
+
+    return {
+      code: 0,
+      // 最常用的
+      data: resultData,
+      list: resultData,
+      // 次常用的
+      records: resultData,
+      rows: resultData,
+      items: resultData,
+      // 总数兼容
+      total: total,
+      count: total,
+      // 额外加一个强制标识，避免前端判断“空数据”的坑
+      isEmpty: false,
+      hasData: true,
+      // 分页信息
+      page: currentPage,
+      size: currentSize,
+      msg: 'success'
+    }
+  } catch (err) {
+    console.error('查询失败:', err)
+    // 如果报错，为了不让前端显示空白，至少返回空数组
+    return {
+      code: -1,
+      data: [],
+      list: [],
+      records: [],
+      rows: [],
+      items: [],
+      total: 0,
+      count: 0,
+      msg: 'error: ' + err.message
+    }
+  }
+}

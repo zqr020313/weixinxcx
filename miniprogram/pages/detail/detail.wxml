@@ -1,0 +1,45 @@
+<view class="container">
+  <view class="header"><text class="title">📋 记录详情</text></view>
+  <view wx:if="{{record}}" class="detail-card">
+    <view class="status-bar {{record.status === '已确认' ? 'confirmed' : 'pending'}}">
+      <text>{{record.status || '待确认'}}</text>
+    </view>
+    <view class="section">
+      <text class="section-title">基本信息</text>
+      <view class="row"><text class="label">操作类型：</text><text>{{record.operationType === 'out' ? '出库' : '入库'}}</text></view>
+      <view class="row"><text class="label">项目名称：</text><text>{{record.project}}</text></view>
+      <view class="row"><text class="label">仪器：</text><text>{{record.instrumentName || '无'}}</text></view>
+    </view>
+    <view class="section" wx:if="{{record.operationType === 'out'}}">
+      <text class="section-title">出库信息</text>
+      <view class="row"><text class="label">出库日期：</text><text>{{record.outDate}}</text></view>
+      <view class="row"><text class="label">出库时刻：</text><text>{{record.outTime}}</text></view>
+      <view class="row"><text class="label">出库负责人：</text><text>{{record.outLeader || '未填'}}</text></view>
+    </view>
+    <view class="section" wx:if="{{record.operationType === 'in'}}">
+      <text class="section-title">入库信息</text>
+      <view class="row"><text class="label">入库日期：</text><text>{{record.inDate}}</text></view>
+      <view class="row"><text class="label">入库时刻：</text><text>{{record.inTime}}</text></view>
+      <view class="row"><text class="label">入库负责人：</text><text>{{record.inLeader || '未填'}}</text></view>
+    </view>
+    <view class="section">
+      <text class="section-title">其他信息</text>
+      <view class="row"><text class="label">设备状态：</text><text>{{record.deviceStatus || '未设置'}}</text></view>
+      <view class="row"><text class="label">备注：</text><text>{{record.remark || '无'}}</text></view>
+      <view class="row"><text class="label">创建时间：</text><text>{{record.createTimeStr || '无'}}</text></view>
+    </view>
+    <view class="section" wx:if="{{record.images && record.images.length > 0}}">
+      <text class="section-title">照片</text>
+      <view class="image-list">
+        <image wx:for="{{record.images}}" wx:key="index" src="{{item}}" mode="aspectFill" bindtap="previewImg" data-url="{{item}}"></image>
+      </view>
+    </view>
+    <view class="actions">
+      <view wx:if="{{canConfirm}}" class="action-row"><button class="btn-confirm" bindtap="confirmRecord">✅ 确认核对</button></view>
+      <view wx:if="{{canEdit}}" class="action-row"><button class="btn-edit" bindtap="editRecord">✏️ 编辑</button></view>
+      <view wx:if="{{canDelete}}" class="action-row"><button class="btn-delete" bindtap="deleteRecord">🗑️ 删除</button></view>
+      <view class="action-row"><button class="btn-back" bindtap="goBack">返回列表</button></view>
+    </view>
+  </view>
+  <view wx:else class="loading"><text>加载中...</text></view>
+</view>

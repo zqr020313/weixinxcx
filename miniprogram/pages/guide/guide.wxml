@@ -1,0 +1,52 @@
+<view class="container">
+  <swiper 
+    indicator-dots="{{true}}" 
+    indicator-color="rgba(255,255,255,0.2)" 
+    indicator-active-color="#4ade80" 
+    autoplay="{{false}}" 
+    circular="{{true}}"
+    class="swiper"
+  >
+    <swiper-item>
+      <view class="slide">
+        <view class="icon-wrapper">
+          <text class="icon">📷</text>
+        </view>
+        <text class="title">扫码出入库</text>
+        <text class="desc">点击首页"扫码"按钮，借用或归还仪器</text>
+        <text class="step">1 / 4</text>
+      </view>
+    </swiper-item>
+    <swiper-item>
+      <view class="slide">
+        <view class="icon-wrapper">
+          <text class="icon">📊</text>
+        </view>
+        <text class="title">查看记录</text>
+        <text class="desc">所有出入库记录一目了然，支持搜索和导出</text>
+        <text class="step">2 / 4</text>
+      </view>
+    </swiper-item>
+    <swiper-item>
+      <view class="slide">
+        <view class="icon-wrapper">
+          <text class="icon">📦</text>
+        </view>
+        <text class="title">库存管理</text>
+        <text class="desc">实时查看仪器状态，在库/已出库一目了然</text>
+        <text class="step">3 / 4</text>
+      </view>
+    </swiper-item>
+    <swiper-item>
+      <view class="slide">
+        <view class="icon-wrapper">
+          <text class="icon">👤</text>
+        </view>
+        <text class="title">我的记录</text>
+        <text class="desc">在"我的"页面查看自己提交的所有记录</text>
+        <text class="step">4 / 4</text>
+        <button class="start-btn" bindtap="enterApp">开始使用</button>
+      </view>
+    </swiper-item>
+  </swiper>
+</view>

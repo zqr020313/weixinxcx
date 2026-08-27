@@ -1,40 +1,61 @@
-<!--pages/list/list.wxml-->
 <view class="container">
   <view class="header">
-    <text class="title">📊 所有记录</text>
-    <button class="export-btn" bindtap="handleExport">📤 导出Excel</button>
-  </view>
-	<view class="card-header">
-  <text class="card-device">📟 {{item.device}}</text>
-  <text class="card-type {{item.type === 'in' ? 'in-tag' : 'out-tag'}}">
-    {{item.type === 'in' ? '📥 入库' : '📤 出库'}}
-  </text>
-  <text class="card-time">{{item.createTime}}</text>
-</view>
-
-  <view class="search-bar">
-    <input class="search-input" placeholder="🔍 输入仪器编号筛选" bindinput="onSearchInput" />
-    <button class="search-btn" bindtap="handleSearch">搜索</button>
-    <button class="reset-btn" bindtap="handleReset">重置</button>
+    <text class="title">📋 所有记录</text>
+    <button class="select-btn {{selectMode ? 'active' : ''}}" bindtap="toggleSelectMode">
+      {{selectMode ? '取消' : '选择导出'}}
+    </button>
   </view>
 
-  <view class="count">共 {{total}} 条记录</view>
-
-  <view wx:if="{{loading}}" class="loading">加载中...</view>
-  <view wx:elif="{{list.length === 0}}" class="empty">暂无数据</view>
-
-  <view wx:else>
-    <view class="card" wx:for="{{list}}" wx:key="_id">
-      <view class="card-header">
-        <text class="card-device">📟 {{item.device}}</text>
-        <text class="card-time">{{item.createTime}}</text>
-      </view>
-      <view class="card-body">
-        <text>📋 项目：{{item.project}}</text>
-        <text>⬅️ 出库：{{item.outTime}}（{{item.outLeader}}）</text>
-        <text>➡️ 入库：{{item.inTime}}（{{item.inLeader}}）</text>
-        <text wx:if="{{item.remark}}">⚠️ 备注：{{item.remark}}</text>
-      </view>
+  <view wx:if="{{selectMode}}" class="select-bar">
+    <view class="select-all" bindtap="toggleAll">
+      <checkbox checked="{{allChecked}}" />
+      <text>全选</text>
     </view>
+    <view class="select-actions">
+      <text class="selected-count">已选 {{selectedCount}} 条</text>
+      <button class="action-btn export-btn" bindtap="exportSelected">📤 导出</button>
+      <button class="action-btn delete-btn" bindtap="deleteSelected">🗑️ 删除</button>
+    </view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{currentStatus === '全部' ? 'active' : ''}}" bindtap="switchTab" data-status="全部">全部</view>
+    <view class="tab {{currentStatus === '待确认' ? 'active' : ''}}" bindtap="switchTab" data-status="待确认">待确认</view>
+    <view class="tab {{currentStatus === '已确认' ? 'active' : ''}}" bindtap="switchTab" data-status="已确认">已确认</view>
+  </view>
+
+  <view class="search-box">
+    <input class="search-input" placeholder="搜索仪器、项目、负责人..." bindinput="onSearchInput" value="{{searchKeyword}}" />
+    <view class="search-actions">
+      <text class="search-type">模糊 ▼</text>
+      <button class="search-btn" bindtap="doSearch">搜索</button>
+      <button class="reset-btn" bindtap="resetSearch">重置</button>
+    </view>
+  </view>
+
+  <view class="stats">
+    <text class="stats-text">共 {{list.length}} 条记录</text>
+  </view>
+
+  <view class="list">
+    <block wx:if="{{list.length > 0}}">
+      <view class="record-card" wx:for="{{list}}" wx:key="_id" bindtap="goDetail" data-id="{{item._id}}">
+        <view wx:if="{{selectMode}}" class="checkbox-wrapper" catchtap="toggleItem" data-index="{{index}}">
+          <checkbox checked="{{item._checked}}" />
+        </view>
+        <view class="card-content">
+          <view class="card-header">
+            <text class="record-title">{{item.instrumentName || item.project || '未命名'}}</text>
+            <text class="record-time">{{item.createTimeStr || ''}}</text>
+          </view>
+          <view class="record-row"><text class="row-label">📁 项目</text><text class="row-value">{{item.project || '未填'}}</text></view>
+          <view wx:if="{{item.operationType === 'out'}}" class="record-row"><text class="row-label">📤 出库</text><text class="row-value">{{item.outDate || ''}} {{item.outTime || ''}}（{{item.outLeader || '未填'}}）</text></view>
+          <view wx:if="{{item.operationType === 'in'}}" class="record-row"><text class="row-label">📥 入库</text><text class="row-value">{{item.inDate || ''}} {{item.inTime || ''}}（{{item.inLeader || '未填'}}）</text></view>
+          <view wx:if="{{item.remark}}" class="record-row remark"><text class="row-label">📝 备注</text><text class="row-value">{{item.remark}}</text></view>
+          <view class="status-tag {{item.status === '已确认' ? 'confirmed' : 'pending'}}">{{item.status === '已确认' ? '✅ 已确认' : '⏳ 待确认'}}</view>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty"><text class="empty-text">暂无记录</text></view>
   </view>
 </view>

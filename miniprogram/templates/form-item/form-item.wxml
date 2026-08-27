@@ -1,0 +1,36 @@
+<!-- 输入框模板 -->
+<template name="inputItem">
+  <view class="form-item">
+    <text class="label">{{label}}<text wx:if="{{required}}" class="required"> *</text></text>
+    <input class="input" placeholder="{{placeholder}}" bindinput="{{bindEvent}}" value="{{value}}" />
+  </view>
+</template>
+
+<!-- 日期选择器模板 -->
+<template name="datePickerItem">
+  <view class="form-item">
+    <text class="label">{{label}}<text wx:if="{{required}}" class="required"> *</text></text>
+    <picker mode="date" value="{{value}}" bindchange="{{bindEvent}}">
+      <view class="picker-value">{{value || placeholder}}</view>
+    </picker>
+  </view>
+</template>
+
+<!-- 时间选择器模板 -->
+<template name="timePickerItem">
+  <view class="form-item">
+    <text class="label">{{label}}<text wx:if="{{required}}" class="required"> *</text></text>
+    <picker mode="time" value="{{value}}" bindchange="{{bindEvent}}">
+      <view class="picker-value">{{value || placeholder}}</view>
+    </picker>
+  </view>
+</template>
+
+<!-- 仪器列表项模板 -->
+<template name="instrumentItem">
+  <view class="instrument-item">
+    <checkbox value="{{item._id}}" checked="{{item.checked}}" />
+    <text class="inst-name">{{item.name}}（{{item.type}}）</text>
+    <text class="inst-sn">SN: {{item.serialNumber}}</text>
+  </view>
+</template>

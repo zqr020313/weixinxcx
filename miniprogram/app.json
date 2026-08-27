@@ -1,18 +1,28 @@
 {
   "pages": [
-    "pages/scan/scan",
+    "pages/index/index",
+    "pages/outin/outin",
     "pages/list/list",
-    "pages/devices/devices"
+    "pages/detail/detail",
+    "pages/inventory/inventory",
+    "pages/profile/profile",
+    "pages/admin/admin"
   ],
   "window": {
+    "navigationBarBackgroundColor": "#0f0f1a",
     "navigationBarTitleText": "仪器流转登记",
-    "navigationBarBackgroundColor": "#07c160",
     "navigationBarTextStyle": "white"
   },
-	
-		"lazyCodeLoading": "requiredComponents",
-	
-  "style": "v2",
+  "tabBar": {
+    "color": "#999",
+    "selectedColor": "#07c160",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/list/list", "text": "记录" },
+      { "pagePath": "pages/inventory/inventory", "text": "库存" },
+      { "pagePath": "pages/profile/profile", "text": "我的" }
+    ]
+  },
   "sitemapLocation": "sitemap.json"
-	
 }

@@ -1,0 +1,20 @@
+<view class="container">
+  <view class="header"><text class="title">👥 管理库管</text></view>
+
+  <view class="form-item">
+    <text class="label">输入用户OpenId</text>
+    <input class="input" placeholder="请输入要添加的OpenId" bindinput="onOpenIdInput" value="{{targetOpenId}}" />
+  </view>
+
+  <view class="btn-group">
+    <button class="btn-add" bindtap="addAdmin">➕ 添加为库管</button>
+    <button class="btn-remove" bindtap="removeAdmin">➖ 移除库管</button>
+  </view>
+
+  <view class="list">
+    <view class="admin-item" wx:for="{{adminList}}" wx:key="_id">
+      <text class="admin-id">{{item._openId}}</text>
+      <text class="admin-role">{{item.role || '库管'}}</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,46 @@
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-avatar">
+      <image wx:if="{{userInfo.avatarUrl}}" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+      <view wx:else class="avatar-placeholder">
+        <text>{{userInfo.nickName ? userInfo.nickName[0] : '?'}}</text>
+      </view>
+    </view>
+    <view class="user-info">
+      <text class="user-name">{{userInfo.nickName || '未登录'}}</text>
+      <text class="user-id">ID: {{userInfo.openId || '未获取'}}</text>
+      <view class="user-role-tag {{role === '开发者' ? 'dev' : role === '库管' ? 'admin' : 'user'}}">
+        {{role === '开发者' ? '🔧 开发者' : role === '库管' ? '📋 库管' : '👤 普通用户'}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="menu-list">
+    <view class="menu-item" bindtap="goMyRecords">
+      <view class="menu-left"><text class="menu-icon">📋</text><text class="menu-title">我的记录</text></view>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goMySuggestions">
+      <view class="menu-left"><text class="menu-icon">💡</text><text class="menu-title">我提交的建议</text></view>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view wx:if="{{role === '库管' || role === '开发者'}}" class="menu-item" bindtap="goAdmin">
+      <view class="menu-left"><text class="menu-icon">👥</text><text class="menu-title">库管管理</text></view>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view wx:if="{{role === '开发者'}}" class="menu-item" bindtap="goSuggestionManage">
+      <view class="menu-left"><text class="menu-icon">📊</text><text class="menu-title">建议管理</text></view>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goAbout">
+      <view class="menu-left"><text class="menu-icon">ℹ️</text><text class="menu-title">关于</text></view>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="footer">
+    <text class="footer-text">仪器流转登记 v1.0.0</text>
+  </view>
+</view>

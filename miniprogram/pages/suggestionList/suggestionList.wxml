@@ -1,0 +1,37 @@
+<view class="container">
+  <view class="header">
+    <text class="title">📋 建议整改需求</text>
+    <text class="count">共 {{total}} 条</text>
+  </view>
+
+  <view class="filter-tabs">
+    <text class="filter-tab {{filterStatus === 'all' ? 'active' : ''}}" bindtap="setFilter" data-status="all">全部</text>
+    <text class="filter-tab {{filterStatus === '待处理' ? 'active' : ''}}" bindtap="setFilter" data-status="待处理">待处理</text>
+    <text class="filter-tab {{filterStatus === '处理中' ? 'active' : ''}}" bindtap="setFilter" data-status="处理中">处理中</text>
+    <text class="filter-tab {{filterStatus === '已整改' ? 'active' : ''}}" bindtap="setFilter" data-status="已整改">已整改</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+  <view wx:elif="{{list.length === 0}}" class="empty">暂无建议</view>
+
+  <view wx:else>
+    <view class="card" wx:for="{{list}}" wx:key="_id">
+      <view class="card-header">
+        <text class="title-text">{{item.title}}</text>
+        <text class="status-tag {{item.status === '待处理' ? 'pending' : item.status === '处理中' ? 'processing' : 'done'}}">{{item.status}}</text>
+      </view>
+      <view class="content">{{item.content}}</view>
+      <view class="meta">
+        <text class="urgency">🔥 {{item.urgency}}</text>
+        <text class="time">{{item.createTime}}</text>
+        <text wx:if="{{item.contact}}" class="contact">📞 {{item.contact}}</text>
+      </view>
+      <view class="actions">
+        <picker mode="selector" range="{{statusOptions}}" bindchange="onStatusChange" data-id="{{item._id}}">
+          <button class="status-btn">更改状态</button>
+        </picker>
+        <button class="delete-btn" catchtap="deleteSuggestion" data-id="{{item._id}}">删除</button>
+      </view>
+    </view>
+  </view>
+</view>

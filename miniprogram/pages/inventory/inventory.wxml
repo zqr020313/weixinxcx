@@ -1,0 +1,46 @@
+<view class="container">
+  <view class="header"><text class="title">📦 库存管理</text></view>
+
+  <view class="stats-grid">
+    <view class="stat-card"><text class="stat-number">{{stats.total || 0}}</text><text class="stat-label">总仪器</text></view>
+    <view class="stat-card in"><text class="stat-number">{{stats.inStock || 0}}</text><text class="stat-label">在库</text></view>
+    <view class="stat-card out"><text class="stat-number">{{stats.outStock || 0}}</text><text class="stat-label">已出库</text></view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{currentStatus === '全部' ? 'active' : ''}}" bindtap="switchTab" data-status="全部">全部</view>
+    <view class="tab {{currentStatus === '在库' ? 'active' : ''}}" bindtap="switchTab" data-status="在库">在库</view>
+    <view class="tab {{currentStatus === '已出库' ? 'active' : ''}}" bindtap="switchTab" data-status="已出库">已出库</view>
+  </view>
+
+  <view class="search-box">
+    <view class="search-icon">🔍</view>
+    <input class="search-input" placeholder="搜索仪器名称、型号、序列号..." bindinput="onSearchInput" value="{{searchKeyword}}" />
+    <view class="search-actions">
+      <button class="search-btn" bindtap="doSearch">搜索</button>
+      <button class="reset-btn" bindtap="resetSearch">重置</button>
+    </view>
+  </view>
+
+  <view class="stats"><text class="stats-text">共 {{list.length}} 台仪器</text></view>
+
+  <view class="list">
+    <block wx:if="{{list.length > 0}}">
+      <view class="instrument-item" wx:for="{{list}}" wx:key="_id" bindtap="goDetail" data-id="{{item._id}}">
+        <view class="item-header">
+          <text class="item-name">{{item.name || '未命名'}}</text>
+          <view class="status-tag {{item.status === 'in' ? 'in' : 'out'}}">
+            {{item.status === 'in' ? '✅ 在库' : '📤 已出库'}}
+          </view>
+        </view>
+        <view class="item-body">
+          <view class="item-row"><text class="item-label">型号：</text><text class="item-value">{{item.type || '未分类'}}</text></view>
+          <view class="item-row"><text class="item-label">序列号：</text><text class="item-value">{{item.serialNumber || '无'}}</text></view>
+          <view class="item-row" wx:if="{{item.currentUser}}"><text class="item-label">当前使用人：</text><text class="item-value">{{item.currentUser}}</text></view>
+          <view class="item-row"><text class="item-label">设备状态：</text><text class="item-value">{{item.deviceStatus || '正常'}}</text></view>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty"><text class="empty-text">暂无仪器</text></view>
+  </view>
+</view>

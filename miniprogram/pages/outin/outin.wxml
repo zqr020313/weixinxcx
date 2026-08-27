@@ -1,0 +1,122 @@
+<view class="container">
+  <view class="header">
+    <text class="title">📋 出入库登记</text>
+    <text class="subtitle">{{operationType === 'in' ? '📥 入库登记' : operationType === 'out' ? '📤 出库登记' : ''}}</text>
+  </view>
+
+  <view wx:if="{{!operationType}}" class="operation-select">
+    <text class="select-title">请选择操作类型</text>
+    <view class="op-btn-group">
+      <button class="op-btn out-btn" bindtap="selectOperation" data-type="out">
+        <text class="op-icon">📤</text><text class="op-text">出库</text>
+      </button>
+      <button class="op-btn in-btn" bindtap="selectOperation" data-type="in">
+        <text class="op-icon">📥</text><text class="op-text">入库</text>
+      </button>
+    </view>
+  </view>
+
+  <view wx:else class="form-area">
+    <view class="form-item">
+      <text class="label">仪器分类</text>
+      <picker mode="selector" range="{{categoryOptions}}" bindchange="onCategoryChange">
+        <view class="picker-value">{{categoryOptions[categoryIndex] || '全部'}}</view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="label">{{operationType === 'out' ? '选择出库仪器（可多选）' : '选择归还仪器（可多选）'}} *</text>
+      <block wx:if="{{operationType === 'out'}}">
+        <checkbox-group bindchange="onInstrumentCheckOut">
+          <view class="instrument-item" wx:for="{{availableInstruments}}" wx:key="_id">
+            <checkbox value="{{item._id}}" checked="{{item.checked}}" />
+            <text class="inst-name">{{item.name}}（{{item.type}}）</text>
+            <text class="inst-sn">SN: {{item.serialNumber}}</text>
+          </view>
+        </checkbox-group>
+        <view wx:if="{{availableInstruments.length === 0}}" class="empty-tip">暂无匹配的仪器，请调整分类</view>
+      </block>
+      <block wx:if="{{operationType === 'in'}}">
+        <checkbox-group bindchange="onInstrumentCheckIn">
+          <view class="instrument-item" wx:for="{{outInstruments}}" wx:key="_id">
+            <checkbox value="{{item._id}}" checked="{{item.checked}}" />
+            <text class="inst-name">{{item.name}}（{{item.type}}）</text>
+            <text class="inst-sn">SN: {{item.serialNumber}}</text>
+          </view>
+        </checkbox-group>
+        <view wx:if="{{outInstruments.length === 0}}" class="empty-tip">暂无匹配的仪器，请调整分类</view>
+      </block>
+      <button class="add-device-btn" bindtap="showAddInstrumentDialog">+ 添加新仪器</button>
+    </view>
+
+    <view class="form-item">
+      <text class="label">项目名称 *</text>
+      <input class="input" placeholder="请输入项目名称" bindinput="onProjectInput" />
+    </view>
+
+    <block wx:if="{{operationType === 'out'}}">
+      <view class="form-item"><text class="label">出库日期 *</text><picker mode="date" value="{{formData.outDate}}" bindchange="onOutDateChange"><view class="picker-value">{{formData.outDate || '请选择日期'}}</view></picker></view>
+      <view class="form-item"><text class="label">出库时刻 *</text><picker mode="time" value="{{formData.outTime}}" bindchange="onOutTimeChange2"><view class="picker-value">{{formData.outTime || '请选择时间'}}</view></picker></view>
+      <view class="form-item"><text class="label">出库负责人 *</text><input class="input" placeholder="请输入姓名" bindinput="onOutLeaderInput" /></view>
+    </block>
+
+    <block wx:if="{{operationType === 'in'}}">
+      <view class="form-item"><text class="label">入库日期 *</text><picker mode="date" value="{{formData.inDate}}" bindchange="onInDateChange"><view class="picker-value">{{formData.inDate || '请选择日期'}}</view></picker></view>
+      <view class="form-item"><text class="label">入库时刻 *</text><picker mode="time" value="{{formData.inTime}}" bindchange="onInTimeChange2"><view class="picker-value">{{formData.inTime || '请选择时间'}}</view></picker></view>
+      <view class="form-item"><text class="label">入库负责人 *</text><input class="input" placeholder="请输入姓名" bindinput="onInLeaderInput" /></view>
+    </block>
+
+    <view class="form-item"><text class="label">备注（仪器问题）</text><input class="input" placeholder="选填" bindinput="onRemarkInput" /></view>
+    <view class="form-item"><text class="label">设备状态</text><picker mode="selector" range="{{deviceStatusOptions}}" bindchange="onDeviceStatusChange"><view class="picker-value">{{formData.deviceStatus || '请选择设备状态'}}</view></picker></view>
+
+    <view class="form-item">
+      <text class="label">照片（选填，可多选）</text>
+      <view class="image-list">
+        <view class="image-item" wx:for="{{formData.images}}" wx:key="index">
+          <image src="{{item}}" mode="aspectFill" bindtap="previewImage" data-url="{{item}}"></image>
+          <view class="image-delete" bindtap="deleteImage" data-index="{{index}}">✕</view>
+        </view>
+        <view class="image-upload" wx:if="{{formData.images.length < 9}}" bindtap="chooseImages">
+          <text class="upload-icon">+</text><text class="upload-text">添加照片</text>
+        </view>
+      </view>
+      <text class="image-hint">最多9张，支持拍照或从相册选择</text>
+    </view>
+
+    <button class="submit-btn" bindtap="handleSubmit">提交</button>
+    <button class="back-btn" bindtap="resetOperation">← 重新选择操作</button>
+  </view>
+
+  <view class="mask" wx:if="{{showInstrumentDialog}}" bindtap="hideInstrumentDialog">
+    <view class="dialog" catchtap="stopPropagation">
+      <text class="dialog-title">添加新仪器</text>
+      <input class="dialog-input" placeholder="仪器名称 *" bindinput="onInstrumentNameInput" />
+      <input class="dialog-input" placeholder="仪器类型（如全站仪）" bindinput="onInstrumentTypeInput" />
+      <input class="dialog-input" placeholder="序列号 *" bindinput="onInstrumentSnInput" />
+      <view class="dialog-btns">
+        <button class="cancel-btn" bindtap="hideInstrumentDialog">取消</button>
+        <button class="confirm-btn" bindtap="handleAddInstrument">确认添加</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="preview-mask" wx:if="{{showPreview}}" catchtouchmove="noop">
+    <view class="preview-dialog">
+      <text class="preview-title">📋 请确认信息</text>
+      <view class="preview-item"><text class="preview-label">操作类型：</text><text>{{previewData.type || ''}}</text></view>
+      <view class="preview-item"><text class="preview-label">仪器：</text><text>{{previewData.instruments || ''}}</text></view>
+      <view class="preview-item"><text class="preview-label">项目：</text><text>{{previewData.project || ''}}</text></view>
+      <view wx:if="{{previewData.type === '出库'}}" class="preview-item"><text class="preview-label">出库时间：</text><text>{{previewData.outTime || ''}}</text></view>
+      <view wx:if="{{previewData.type === '出库'}}" class="preview-item"><text class="preview-label">出库负责人：</text><text>{{previewData.outLeader || ''}}</text></view>
+      <view wx:if="{{previewData.type === '入库'}}" class="preview-item"><text class="preview-label">入库时间：</text><text>{{previewData.inTime || ''}}</text></view>
+      <view wx:if="{{previewData.type === '入库'}}" class="preview-item"><text class="preview-label">入库负责人：</text><text>{{previewData.inLeader || ''}}</text></view>
+      <view class="preview-item"><text class="preview-label">设备状态：</text><text>{{previewData.deviceStatus || '未设置'}}</text></view>
+      <view class="preview-item"><text class="preview-label">备注：</text><text>{{previewData.remark || '无'}}</text></view>
+      <view class="preview-item"><text class="preview-label">照片：</text><text>{{previewData.images && previewData.images.length > 0 ? previewData.images.length + '张' : '无'}}</text></view>
+      <view class="preview-btns">
+        <button class="preview-btn cancel" bindtap="closePreview">修改</button>
+        <button class="preview-btn confirm" bindtap="doSubmit">确认提交</button>
+      </view>
+    </view>
+  </view>
+</view>
